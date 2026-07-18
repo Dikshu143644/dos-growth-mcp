@@ -1,149 +1,114 @@
-# 🚀 Groww MCP Server (Python)
+# 🚀 DOS Growth MCP Server (Python)
 
 [![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
 [![FastMCP](https://img.shields.io/badge/MCP-FastMCP-orange.svg)](https://github.com/modelcontextprotocol/python-sdk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![uv](https://img.shields.io/badge/uv-0.4+-purple.svg)](https://github.com/astral-sh/uv)
 
-**Ask Claude questions about your Groww account — in plain English.**
+**Ask an AI assistant questions about your connected trading account in plain English with DOS Growth.**
 
-This project connects your Groww trading account to Claude (or any AI that supports MCP). Once set up, you can type things like *"What's my current portfolio value?"* or *"Show me the option chain for NIFTY"* directly in Claude — no more switching tabs.
+DOS Growth connects a supported brokerage account to Claude or any other MCP-compatible AI client. Once configured, you can ask for your portfolio value, balances, holdings, market data, option chains, and more without switching tabs.
 
-> **What is MCP?** Model Context Protocol (MCP) is an open standard that lets AI assistants connect to external tools and live data. Think of it as a plug that links Claude to your Groww account.
+> **What is MCP?** Model Context Protocol (MCP) is an open standard that lets AI assistants connect to external tools and live data.
 
----
+## ✨ What can DOS Growth do?
 
-## ✨ What Can It Do?
+Once connected, your AI client gains access to **18 tools**:
 
-Once connected, Claude gains access to **18 tools** across your entire Groww account:
-
-| Category | What you can ask Claude |
+| Category | Example request |
 |---|---|
 | 💼 **Account & Portfolio** | *"What's my available balance?"* / *"Show my holdings"* |
-| 📈 **Order Management** | *"Place a limit order for 10 shares of INFY at ₹1800"* |
-| 🧠 **Smart Orders (GTT/OCO)** | *"Set a trigger order if RELIANCE crosses ₹2500"* |
+| 📈 **Order Management** | *"Place a limit order for 10 shares of INFY at ₹1,800"* |
+| 🧠 **Smart Orders (GTT/OCO)** | *"Set a trigger order if RELIANCE crosses ₹2,500"* |
 | 📊 **Market Data** | *"Get the LTP for TCS and WIPRO"* / *"Show OHLC data"* |
-| ⚡ **Derivatives (FNO)** | *"Show the NIFTY option chain for this expiry"* / *"What are the greeks for this contract?"* |
+| ⚡ **Derivatives (FNO)** | *"Show the NIFTY option chain"* / *"What are the greeks?"* |
 
 <details>
-<summary>See all 18 tools</summary>
+<summary>See all 18 DOS Growth tools</summary>
 
-- `groww_get_profile` — Your Groww account profile
-- `groww_get_balance` — Available margins and cash balance
-- `groww_get_holdings` — All equity holdings
-- `groww_get_positions` — Live positions (Cash or FNO)
-- `groww_place_order` — Market, Limit, SL, SL-M orders
-- `groww_modify_order` — Edit a pending order
-- `groww_cancel_order` — Cancel an open order
-- `groww_create_smart_order` — GTT or OCO smart orders
-- `groww_cancel_smart_order` — Cancel a smart order leg
-- `groww_get_smart_order_list` — View all active smart orders
-- `groww_get_quote` — Full depth, price, and volume for any symbol
-- `groww_get_ltp` — Last Traded Price for multiple symbols at once
-- `groww_get_ohlc` — Open, High, Low, Close for multiple symbols
-- `groww_get_historical_candles` — Historical data for backtesting
-- `groww_get_option_chain` — Full option chain for indices/stocks
-- `groww_get_greeks` — Delta, Theta, Gamma, Vega in real time
-- `groww_get_expiries` — Next available expiry dates
-- `groww_get_contracts` — All strikes and contracts for an expiry
+- `dos_growth_get_profile` — Brokerage account profile
+- `dos_growth_get_balance` — Available margins and cash balance
+- `dos_growth_get_holdings` — Equity holdings
+- `dos_growth_get_positions` — Live positions (Cash or FNO)
+- `dos_growth_place_order` — Market, Limit, SL, and SL-M orders
+- `dos_growth_modify_order` — Edit a pending order
+- `dos_growth_cancel_order` — Cancel an open order
+- `dos_growth_create_smart_order` — GTT or OCO smart orders
+- `dos_growth_cancel_smart_order` — Cancel a smart-order leg
+- `dos_growth_get_smart_order_list` — View active smart orders
+- `dos_growth_get_quote` — Price, volume, and market-depth data
+- `dos_growth_get_ltp` — Last Traded Price for multiple symbols
+- `dos_growth_get_ohlc` — Open, High, Low, and Close values
+- `dos_growth_get_historical_candles` — Historical data for analysis
+- `dos_growth_get_option_chain` — Option chains for indices and stocks
+- `dos_growth_get_greeks` — Delta, Theta, Gamma, and Vega
+- `dos_growth_get_expiries` — Available expiry dates
+- `dos_growth_get_contracts` — Contracts for a selected expiry
 
 </details>
 
----
+## 🛠️ Setup guide
 
-## 📺 Video Tutorial
-
-[![Watch the tutorial](https://img.youtube.com/vi/yP8SYCwUOMM/0.jpg)](https://www.youtube.com/watch?v=yP8SYCwUOMM)
-
-*Click the image above to watch the setup guide.*
-
----
-
-## 🛠️ Setup Guide
-
-> **Time needed:** ~10 minutes. No prior coding experience required.
+> **Time needed:** About 10 minutes. No prior coding experience is required.
 
 ### Step 1 — Get the code
 
-**Option A (if you have Git):**
+Clone your DOS Growth repository:
+
 ```bash
-git clone https://github.com/SAGAR-TAMANG/groww-python-mcp
-cd groww-python-mcp
+git clone <your-dos-growth-repository-url> dos-growth
+cd dos-growth
 ```
 
-**Option B (no Git):**  
-Go to [github.com/SAGAR-TAMANG/groww-python-mcp](https://github.com/SAGAR-TAMANG/groww-python-mcp), click the green **Code** button → **Download ZIP**, and unzip it.
-
----
+Alternatively, use the repository page's **Code → Download ZIP** option and extract the archive.
 
 ### Step 2 — Install `uv`
 
-`uv` is the tool that installs and runs the Python code for this project. Install it from the official page:
-
-👉 **[https://docs.astral.sh/uv/getting-started/installation/](https://docs.astral.sh/uv/getting-started/installation/)**
-
-Pick your operating system (Windows / macOS / Linux) and follow the one-line install command there. Once done, you can verify it worked:
+`uv` installs and runs this Python project. Follow the official [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/), then verify it:
 
 ```bash
 uv --version
 ```
 
----
+### Step 3 — Create your brokerage API keys
 
-### Step 3 — Get your Groww API keys
+DOS Growth currently integrates with the Groww Trade API through its official Python SDK.
 
-1. Go to 👉 [https://groww.in/trade-api/api-keys](https://groww.in/trade-api/api-keys)
-2. Sign in and generate your **API Key** and **API Secret**
-3. The free plan is available for the first few months
+1. Open the [Trade API keys page](https://groww.in/trade-api/api-keys).
+2. Sign in and create an API key and API secret.
+3. Store both credentials securely.
 
-> **Keep these safe.** Treat them like a password — don't share them or commit them to GitHub.
+> Treat these credentials like a password. Never share them or commit them to Git.
 
----
+### Step 4 — Configure DOS Growth
 
-### Step 4 — Add your keys to the project
-
-In the project folder, create a file named **`.env.local`** (note the dot at the start) and paste in your credentials:
+Copy `.env.example` to a new file named `.env.local`, then enter your credentials:
 
 ```env
-GROWW_API_KEY=your_api_key_here
-GROWW_API_SECRET=your_api_secret_here
+DOS_GROWTH_API_KEY=your_api_key_here
+DOS_GROWTH_API_SECRET=your_api_secret_here
+# Optional: DOS_GROWTH_API_TOKEN=your_predefined_token_if_available
 ```
 
-Save the file. That's it — your keys stay entirely on your own machine.
+For compatibility with earlier installations, `GROWW_API_KEY`, `GROWW_API_SECRET`, and `GROWW_API_TOKEN` are also accepted as fallback names.
 
-> **Windows users:** If your file manager hides files starting with a dot, you can create this file from inside VS Code or any text editor using "Save As" and typing `.env.local` as the filename.
-
----
-
-### Step 5 — Install dependencies and start the server
-
-Open a terminal inside the project folder and run:
+### Step 5 — Install dependencies and start DOS Growth
 
 ```bash
 uv sync
 uv run main.py
 ```
 
-The first command installs everything the project needs. The second starts the server. You'll see something like:
-
-```
-Uvicorn running on http://127.0.0.1:8000
-```
-
-**Keep this terminal window open** while using Claude. The server needs to stay running.
-
----
+The server runs at `http://127.0.0.1:8000`. Keep the terminal open while using an MCP client.
 
 ### Step 6 — Connect Claude Desktop
 
-Open Claude Desktop, go to **Settings → Developer**, and click **Edit Config** to open `claude_desktop_config.json`.
-
-Add the following (replace the path with the actual path to your project folder):
+Open Claude Desktop, go to **Settings → Developer**, and select **Edit Config**. Add:
 
 ```json
 {
   "mcpServers": {
-    "groww_mcp": {
+    "dos_growth": {
       "command": "npx",
       "args": [
         "-y",
@@ -155,68 +120,93 @@ Add the following (replace the path with the actual path to your project folder)
 }
 ```
 
-> **Finding your path:**
-> - **Windows:** Open the project folder in File Explorer, click the address bar, and copy the path. Replace backslashes `\` with forward slashes `/`.
-> - **macOS/Linux:** In the terminal, navigate to the project folder and run `pwd` to print the path.
+Save the configuration and restart Claude Desktop. **DOS Growth** should appear as a connected MCP server.
 
-Save the file and **restart Claude Desktop**. Groww should now appear as a connected tool.
+### Step 7 — Try it
 
----
-
-### Step 7 — Try it out
-
-Start a new chat in Claude and ask something like:
-
-- *"What is my current Groww balance?"*
+- *"What is my current account balance?"*
 - *"Show me my holdings."*
 - *"What's the LTP for RELIANCE and TCS?"*
 
----
+## ☁️ Free cloud deployment on Render
 
-## 🔌 Connecting Other MCP Clients
+The included `Dockerfile` and `render.yaml` deploy DOS Growth as a free Render web service with an HTTPS `onrender.com` subdomain.
 
-The server isn't exclusive to Claude Desktop. Any MCP-compatible client can connect to it via:
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Dikshu143644/dos-growth-mcp)
 
-- **SSE Endpoint:** `http://127.0.0.1:8000/sse`
+Configure these values as Render secrets during deployment:
 
-Just point your client at that URL while the server is running.
+- `DOS_GROWTH_ACCESS_TOKEN` — a long, random token that protects the MCP endpoints
+- `DOS_GROWTH_API_KEY` and `DOS_GROWTH_API_SECRET` — your brokerage API credentials
+- `DOS_GROWTH_API_TOKEN` — optional pre-generated brokerage token
 
----
+The public health endpoint is `/health`, and the protected MCP endpoint is `/sse`.
 
-## 🧪 Testing with MCP Inspector (For Developers)
+Use the deployed service from Claude Desktop on Windows with this configuration, replacing the URL and token:
 
-Want to explore and test all 18 tools interactively before connecting to Claude? Use the MCP Inspector:
+```json
+{
+  "mcpServers": {
+    "dos_growth": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://your-service.onrender.com/sse",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer replace_with_your_access_token"
+      }
+    }
+  }
+}
+```
+
+> Never put the access token or brokerage credentials in Git. Render stores these values as encrypted environment secrets.
+
+## 🔌 Other MCP clients
+
+Any MCP-compatible client can connect while DOS Growth is running:
+
+- **SSE endpoint:** `http://127.0.0.1:8000/sse`
+
+## 🧪 Test with MCP Inspector
 
 ```bash
 npx @modelcontextprotocol/inspector uv run main.py
 ```
 
-This opens a browser UI where you can call each tool manually and see live responses.
-
----
+This opens a browser interface where developers can call each tool and inspect its response.
 
 ## ❓ Troubleshooting
 
-**Claude doesn't show Groww as a connected tool**  
-→ Make sure the server is running (`uv run main.py`) and that you've saved and restarted Claude after editing the config file.
+**DOS Growth does not appear as a connected tool**
 
-**`uv: command not found`**  
-→ Close and reopen your terminal after installing `uv`. If it still doesn't work, check the [uv installation docs](https://docs.astral.sh/uv/getting-started/installation/) for your OS.
+Make sure the server is running, save the MCP client configuration, and restart the client.
 
-**`GROWW_API_KEY not found` or auth errors**  
-→ Double-check your `.env.local` file is in the project root folder (same level as `main.py`) and that the key names are spelled exactly right.
+**`uv: command not found`**
 
-**Port 8000 already in use**  
-→ Another app is using that port. Stop it, or check the project docs for how to change the default port.
+Restart the terminal after installing `uv`. If needed, review the [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/).
+
+**`DOS_GROWTH_API_KEY` is missing or authentication fails**
+
+Confirm `.env.local` is in the project root and that the variable names are spelled exactly as shown.
+
+**Port 8000 is already in use**
+
+Stop the other process using that port before starting DOS Growth.
+
+## 📜 Project identity
+
+- **App:** DOS Growth
+- **Company:** DOS
+- **Developer:** Dikshu
+- **License:** MIT
+
+Developed for the community by **Dikshu** at **DOS**.
 
 ---
 
-## 📜 License
-
-MIT License — free to use, modify, and distribute.
-
-Developed for the community by [SAGAR-TAMANG](https://github.com/SAGAR-TAMANG).
-
----
-
-*⚠️ Disclaimer: This is an unofficial, community-built wrapper for the Groww Trade API. It is not affiliated with or endorsed by Groww. Trading involves financial risk. Use this tool at your own discretion and always verify orders before placing them.*
+*⚠️ Disclaimer: DOS Growth is an unofficial, community-built wrapper for the Groww Trade API. DOS Growth, DOS, and Dikshu are not affiliated with or endorsed by Groww. Trading involves financial risk. Use this software at your own discretion and always verify orders before placing them.*

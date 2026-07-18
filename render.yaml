@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: dos-growth-mcp
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DOS_GROWTH_REQUIRE_AUTH
+        value: "true"
+      - key: DOS_GROWTH_ACCESS_TOKEN
+        sync: false
+      - key: DOS_GROWTH_API_KEY
+        sync: false
+      - key: DOS_GROWTH_API_SECRET
+        sync: false
+      - key: DOS_GROWTH_API_TOKEN
+        sync: false

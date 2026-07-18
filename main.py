@@ -1,12 +1,15 @@
 import os
 import json
 import logging
+import hmac
 from typing import Optional, List, Dict, Any, Union
 from datetime import datetime
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from mcp.server.fastmcp import FastMCP, Context
+from starlette.responses import JSONResponse
+import uvicorn
 
 from growwapi import GrowwAPI
 
@@ -16,18 +19,23 @@ load_dotenv(".env")
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("groww_mcp")
+logger = logging.getLogger("dos_growth")
+
+# Runtime settings
+HOST = os.getenv("HOST", "0.0.0.0")
+PORT = int(os.getenv("PORT", "8000"))
 
 # Initialize FastMCP
-mcp = FastMCP("groww_mcp")
+mcp = FastMCP("DOS Growth", host=HOST, port=PORT)
 
 # --- Configuration & Auth ---
 
-class GrowwConfig:
+class DOSGrowthConfig:
     def __init__(self):
-        self.api_key = os.getenv("GROWW_API_KEY")
-        self.api_secret = os.getenv("GROWW_API_SECRET")
-        self.api_token = os.getenv("GROWW_API_TOKEN")
+        # Keep the official broker variable names as fallbacks for existing setups.
+        self.api_key = os.getenv("DOS_GROWTH_API_KEY") or os.getenv("GROWW_API_KEY")
+        self.api_secret = os.getenv("DOS_GROWTH_API_SECRET") or os.getenv("GROWW_API_SECRET")
+        self.api_token = os.getenv("DOS_GROWTH_API_TOKEN") or os.getenv("GROWW_API_TOKEN")
         self._client = None
 
     def get_client(self) -> GrowwAPI:
@@ -37,7 +45,10 @@ class GrowwConfig:
         token = self.api_token
         if not token:
             if not self.api_key or not self.api_secret:
-                raise ValueError("GROWW_API_KEY and GROWW_API_SECRET must be set if GROWW_API_TOKEN is not provided.")
+                raise ValueError(
+                    "DOS_GROWTH_API_KEY and DOS_GROWTH_API_SECRET must be set "
+                    "if DOS_GROWTH_API_TOKEN is not provided."
+                )
             
             logger.info("Generating new access token...")
             try:
@@ -53,7 +64,7 @@ class GrowwConfig:
         self._client = GrowwAPI(token)
         return self._client
 
-config = GrowwConfig()
+config = DOSGrowthConfig()
 
 # --- Shared Pydantic Models ---
 
@@ -92,9 +103,9 @@ def format_response(data: Any, title: str) -> str:
 
 # --- Account & Portfolio Tools ---
 
-@mcp.tool(name="groww_get_profile")
-async def groww_get_profile() -> str:
-    """Get the user's Groww profile details."""
+@mcp.tool(name="dos_growth_get_profile")
+async def dos_growth_get_profile() -> str:
+    """Get the user's brokerage profile details through DOS Growth."""
     try:
         client = config.get_client()
         profile = client.get_user_profile()
@@ -102,8 +113,8 @@ async def groww_get_profile() -> str:
     except Exception as e:
         return f"Error fetching profile: {str(e)}"
 
-@mcp.tool(name="groww_get_balance")
-async def groww_get_balance() -> str:
+@mcp.tool(name="dos_growth_get_balance")
+async def dos_growth_get_balance() -> str:
     """Get available margin and balance details for the user."""
     try:
         client = config.get_client()
@@ -112,8 +123,8 @@ async def groww_get_balance() -> str:
     except Exception as e:
         return f"Error fetching balance: {str(e)}"
 
-@mcp.tool(name="groww_get_holdings")
-async def groww_get_holdings() -> str:
+@mcp.tool(name="dos_growth_get_holdings")
+async def dos_growth_get_holdings() -> str:
     """Get all current equity holdings of the user."""
     try:
         client = config.get_client()
@@ -122,8 +133,8 @@ async def groww_get_holdings() -> str:
     except Exception as e:
         return f"Error fetching holdings: {str(e)}"
 
-@mcp.tool(name="groww_get_positions")
-async def groww_get_positions(params: SegmentInput) -> str:
+@mcp.tool(name="dos_growth_get_positions")
+async def dos_growth_get_positions(params: SegmentInput) -> str:
     """
     Get user positions for a specific segment.
     
@@ -154,8 +165,8 @@ class StandardOrderInput(StandardInput):
 
 # --- Order Management Tools ---
 
-@mcp.tool(name="groww_place_order")
-async def groww_place_order(order: StandardOrderInput) -> str:
+@mcp.tool(name="dos_growth_place_order")
+async def dos_growth_place_order(order: StandardOrderInput) -> str:
     """
     Place a new standard order (Equity, FNO).
     
@@ -181,9 +192,9 @@ async def groww_place_order(order: StandardOrderInput) -> str:
     except Exception as e:
         return f"Error placing order: {str(e)}"
 
-@mcp.tool(name="groww_modify_order")
-async def groww_modify_order(
-    groww_order_id: str,
+@mcp.tool(name="dos_growth_modify_order")
+async def dos_growth_modify_order(
+    order_id: str,
     segment: str,
     order_type: str,
     quantity: int,
@@ -196,7 +207,7 @@ async def groww_modify_order(
     try:
         client = config.get_client()
         result = client.modify_order(
-            groww_order_id=groww_order_id,
+            groww_order_id=order_id,
             segment=segment,
             order_type=order_type,
             quantity=quantity,
@@ -207,22 +218,22 @@ async def groww_modify_order(
     except Exception as e:
         return f"Error modifying order: {str(e)}"
 
-@mcp.tool(name="groww_cancel_order")
-async def groww_cancel_order(groww_order_id: str, segment: str) -> str:
+@mcp.tool(name="dos_growth_cancel_order")
+async def dos_growth_cancel_order(order_id: str, segment: str) -> str:
     """
     Cancel an existing pending order.
     """
     try:
         client = config.get_client()
-        result = client.cancel_order(groww_order_id=groww_order_id, segment=segment)
+        result = client.cancel_order(groww_order_id=order_id, segment=segment)
         return format_response(result, "Order Cancellation Result")
     except Exception as e:
         return f"Error cancelling order: {str(e)}"
 
 # --- Smart Order (GTT/OCO) Tools ---
 
-@mcp.tool(name="groww_create_smart_order")
-async def groww_create_smart_order(
+@mcp.tool(name="dos_growth_create_smart_order")
+async def dos_growth_create_smart_order(
     smart_order_type: str,
     segment: str,
     trading_symbol: str,
@@ -264,8 +275,8 @@ async def groww_create_smart_order(
     except Exception as e:
         return f"Error creating smart order: {str(e)}"
 
-@mcp.tool(name="groww_cancel_smart_order")
-async def groww_cancel_smart_order(segment: str, smart_order_type: str, smart_order_id: str) -> str:
+@mcp.tool(name="dos_growth_cancel_smart_order")
+async def dos_growth_cancel_smart_order(segment: str, smart_order_type: str, smart_order_id: str) -> str:
     """Cancel an existing Smart Order (GTT/OCO)."""
     try:
         client = config.get_client()
@@ -278,8 +289,8 @@ async def groww_cancel_smart_order(segment: str, smart_order_type: str, smart_or
     except Exception as e:
         return f"Error cancelling smart order: {str(e)}"
 
-@mcp.tool(name="groww_get_smart_order_list")
-async def groww_get_smart_order_list(
+@mcp.tool(name="dos_growth_get_smart_order_list")
+async def dos_growth_get_smart_order_list(
     smart_order_type: Optional[str] = None,
     segment: Optional[str] = None,
     status: Optional[str] = None,
@@ -302,8 +313,8 @@ async def groww_get_smart_order_list(
 
 # --- Market Data & FNO Tools ---
 
-@mcp.tool(name="groww_get_quote")
-async def groww_get_quote(trading_symbol: str, exchange: str, segment: str) -> str:
+@mcp.tool(name="dos_growth_get_quote")
+async def dos_growth_get_quote(trading_symbol: str, exchange: str, segment: str) -> str:
     """Fetch the latest quote data for an instrument."""
     try:
         client = config.get_client()
@@ -312,8 +323,8 @@ async def groww_get_quote(trading_symbol: str, exchange: str, segment: str) -> s
     except Exception as e:
         return f"Error fetching quote: {str(e)}"
 
-@mcp.tool(name="groww_get_ltp")
-async def groww_get_ltp(symbols: List[str], segment: str) -> str:
+@mcp.tool(name="dos_growth_get_ltp")
+async def dos_growth_get_ltp(symbols: List[str], segment: str) -> str:
     """
     Fetch the Last Traded Price (LTP) for a list of symbols.
     
@@ -328,8 +339,8 @@ async def groww_get_ltp(symbols: List[str], segment: str) -> str:
     except Exception as e:
         return f"Error fetching LTP: {str(e)}"
 
-@mcp.tool(name="groww_get_ohlc")
-async def groww_get_ohlc(symbols: List[str], segment: str) -> str:
+@mcp.tool(name="dos_growth_get_ohlc")
+async def dos_growth_get_ohlc(symbols: List[str], segment: str) -> str:
     """Fetch OHLC data for a list of instruments."""
     try:
         client = config.get_client()
@@ -338,11 +349,11 @@ async def groww_get_ohlc(symbols: List[str], segment: str) -> str:
     except Exception as e:
         return f"Error fetching OHLC: {str(e)}"
 
-@mcp.tool(name="groww_get_historical_candles")
-async def groww_get_historical_candles(
+@mcp.tool(name="dos_growth_get_historical_candles")
+async def dos_growth_get_historical_candles(
     exchange: str,
     segment: str,
-    groww_symbol: str,
+    symbol: str,
     start_time: str,
     end_time: str,
     candle_interval: str
@@ -359,17 +370,17 @@ async def groww_get_historical_candles(
         result = client.get_historical_candles(
             exchange=exchange,
             segment=segment,
-            groww_symbol=groww_symbol,
+            groww_symbol=symbol,
             start_time=start_time,
             end_time=end_time,
             candle_interval=candle_interval
         )
-        return format_response(result, f"Historical Candles: {groww_symbol}")
+        return format_response(result, f"Historical Candles: {symbol}")
     except Exception as e:
         return f"Error fetching historical candles: {str(e)}"
 
-@mcp.tool(name="groww_get_option_chain")
-async def groww_get_option_chain(exchange: str, underlying: str, expiry_date: str) -> str:
+@mcp.tool(name="dos_growth_get_option_chain")
+async def dos_growth_get_option_chain(exchange: str, underlying: str, expiry_date: str) -> str:
     """Fetch option chain data for FNO contracts."""
     try:
         client = config.get_client()
@@ -378,8 +389,8 @@ async def groww_get_option_chain(exchange: str, underlying: str, expiry_date: st
     except Exception as e:
         return f"Error fetching option chain: {str(e)}"
 
-@mcp.tool(name="groww_get_greeks")
-async def groww_get_greeks(exchange: str, underlying: str, trading_symbol: str, expiry: str) -> str:
+@mcp.tool(name="dos_growth_get_greeks")
+async def dos_growth_get_greeks(exchange: str, underlying: str, trading_symbol: str, expiry: str) -> str:
     """Fetch Greeks data for a specific option contract."""
     try:
         client = config.get_client()
@@ -393,8 +404,8 @@ async def groww_get_greeks(exchange: str, underlying: str, trading_symbol: str, 
     except Exception as e:
         return f"Error fetching Greeks: {str(e)}"
 
-@mcp.tool(name="groww_get_expiries")
-async def groww_get_expiries(exchange: str, underlying_symbol: str, year: Optional[int] = None, month: Optional[int] = None) -> str:
+@mcp.tool(name="dos_growth_get_expiries")
+async def dos_growth_get_expiries(exchange: str, underlying_symbol: str, year: Optional[int] = None, month: Optional[int] = None) -> str:
     """Get available expiry dates for FNO contracts."""
     try:
         client = config.get_client()
@@ -408,8 +419,8 @@ async def groww_get_expiries(exchange: str, underlying_symbol: str, year: Option
     except Exception as e:
         return f"Error fetching expiries: {str(e)}"
 
-@mcp.tool(name="groww_get_contracts")
-async def groww_get_contracts(exchange: str, underlying_symbol: str, expiry_date: str) -> str:
+@mcp.tool(name="dos_growth_get_contracts")
+async def dos_growth_get_contracts(exchange: str, underlying_symbol: str, expiry_date: str) -> str:
     """Get available contracts for a specific underlying and expiry date."""
     try:
         client = config.get_client()
@@ -422,5 +433,76 @@ async def groww_get_contracts(exchange: str, underlying_symbol: str, expiry_date
     except Exception as e:
         return f"Error fetching contracts: {str(e)}"
 
+
+class BearerAuthMiddleware:
+    """Protect remote MCP endpoints with an optional bearer token."""
+
+    PUBLIC_PATHS = {"/", "/health"}
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope.get("path") in self.PUBLIC_PATHS:
+            await self.app(scope, receive, send)
+            return
+
+        access_token = os.getenv("DOS_GROWTH_ACCESS_TOKEN")
+        require_auth = os.getenv("DOS_GROWTH_REQUIRE_AUTH", "false").lower() in {
+            "1",
+            "true",
+            "yes",
+            "on",
+        }
+
+        if not access_token and not require_auth:
+            await self.app(scope, receive, send)
+            return
+
+        if not access_token:
+            response = JSONResponse(
+                {"error": "DOS_GROWTH_ACCESS_TOKEN is not configured."},
+                status_code=503,
+            )
+            await response(scope, receive, send)
+            return
+
+        headers = dict(scope.get("headers", []))
+        supplied_auth = headers.get(b"authorization", b"").decode("latin-1")
+        expected_auth = f"Bearer {access_token}"
+        if not hmac.compare_digest(supplied_auth, expected_auth):
+            response = JSONResponse(
+                {"error": "Missing or invalid bearer token."},
+                status_code=401,
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+            await response(scope, receive, send)
+            return
+
+        await self.app(scope, receive, send)
+
+
+async def service_info(request):
+    return JSONResponse(
+        {
+            "name": "DOS Growth",
+            "company": "DOS",
+            "developer": "Dikshu",
+            "status": "online",
+            "mcp_sse_endpoint": "/sse",
+        }
+    )
+
+
+async def health_check(request):
+    return JSONResponse({"status": "healthy"})
+
+
+app = mcp.sse_app()
+app.add_route("/", service_info, methods=["GET"])
+app.add_route("/health", health_check, methods=["GET"])
+app.add_middleware(BearerAuthMiddleware)
+
+
 if __name__ == "__main__":
-    mcp.run('sse')
+    uvicorn.run(app, host=HOST, port=PORT)

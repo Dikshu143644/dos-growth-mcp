@@ -1,12 +1,16 @@
 [project]
-name = "groww-python-mcp"
+name = "dos-growth-mcp"
 version = "0.1.0"
-description = "Add your description here"
+description = "DOS Growth MCP server for AI-assisted portfolio, order, and market-data workflows."
+authors = [
+    { name = "Dikshu" },
+]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "growwapi>=1.5.0",
     "python-dotenv>=1.2.2",
-    "mcp[fastmcp]>=0.1.0",
+    "mcp>=0.1.0",
     "pydantic>=2.0.0",
+    "uvicorn>=0.30.0",
 ]
