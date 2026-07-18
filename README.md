@@ -7,6 +7,8 @@
 
 **Ask an AI assistant questions about your connected trading account in plain English with DOS Growth.**
 
+**Live service:** [https://dos-growth-mcp.onrender.com](https://dos-growth-mcp.onrender.com)
+
 DOS Growth connects a supported brokerage account to Claude or any other MCP-compatible AI client. Once configured, you can ask for your portfolio value, balances, holdings, market data, option chains, and more without switching tabs.
 
 > **What is MCP?** Model Context Protocol (MCP) is an open standard that lets AI assistants connect to external tools and live data.
@@ -152,7 +154,7 @@ Use the deployed service from Claude Desktop on Windows with this configuration,
       "args": [
         "-y",
         "mcp-remote",
-        "https://your-service.onrender.com/sse",
+        "https://dos-growth-mcp.onrender.com/sse",
         "--header",
         "Authorization:${AUTH_HEADER}"
       ],
